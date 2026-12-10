@@ -1,54 +1,54 @@
 <p align="center">
-  <img src="assets/muzy_banner.png" alt="MUZY — Music Without Limits" width="100%" />
+  <img src="assets/muzy_banner.svg" alt="MUZY AURA — Feel Every Beat." width="100%" />
 </p>
 
-<h1 align="center">MUZY v1.0.0</h1>
+<h1 align="center">MUZY AURA v2.0.0</h1>
 <p align="center">
-  <strong>Music Without Limits • Feel every beat.</strong><br/>
-  Next-generation native Android music player built with Kotlin, Jetpack Compose, Material 3 &amp; AndroidX Media3.<br/>
+  <strong>Feel Every Beat. • Next-generation native Android music player</strong><br/>
+  Complete original Jetpack Compose UI &amp; **MUZY AURA** design system built with Kotlin, Material 3 &amp; AndroidX Media3.<br/>
   Developed by <strong>Suhail Butt</strong> • Package ID: <code>com.suhailbutt.muzy</code>
 </p>
 
 ---
 
-## ✨ Features
+## ✨ What's New in MUZY AURA v2.0.0
 
-- **Original MUZY Obsidian Identity**: Custom futuristic M-waveform branding (`#0B0B10` Obsidian, `#15151F` Surface, `#8B5CF6` Electric Violet, `#2DE2CE` Aqua), adaptive & monochrome launcher icons, and animated splash screen.
-- **8 Curated Themes**:
-  - MUZY Signature • Pure AMOLED • Midnight Violet • Ocean Aqua • Light Mode • Material You • Dynamic Album Artwork Mode • Follow System
-  - Accessibility options: Reduced Motion, High Contrast Mode, Density/Font scaling, and Adaptive Tablet/Landscape layouts.
-- **Personalized Home & Discovery**:
-  - Time-of-day greeting, quick visualizer & provider access, and one-tap language/mood discovery chips (Hindi, English, Punjabi, Urdu, Bollywood, Lo-Fi & Focus, Workout, Romantic, Regional).
-  - Recently Played, Quick Picks, Daily Discover, Keep Listening, Forgotten Favorites, and Community Playlists.
-- **Multi-Source Music Engine**:
-  - **YouTube & YouTube Music** (native streaming via InnerTube + Media3 ExoPlayer)
-  - **Spotify** (library, playlists, liked songs & mapped playback)
-  - **Local Device Music** (MediaStore scanner for MP3, FLAC, WAV, AAC, OGG, M4A — works completely offline)
-  - **Jamendo Open Catalog** (Creative Commons open-licensed tracks when Client ID is configured)
-  - Transparent capability & health status for JioSaavn / Gaana (external handoff only; zero unauthorized DRM/extraction bypasses).
-- **Hyper-Advanced Live Lyrics Engine**:
-  - Word-by-word & line-by-line synchronized LRC / Enhanced LRC / TTML from LRCLIB, Better Lyrics, KuGou, LyricsPlus, Musixmatch, and YouTube.
-  - Tap-to-seek, manual timing offset correction, romanization, AI lyrics translation, and local `.lrc` / `.txt` file import.
-- **Beat-Synchronized Audio Visualizer**:
-  - Real-time FFT frequency analysis (Bass, Mid, Treble) and spectral-flux onset detection with 6 GPU-efficient modes:
-    *Spectrum Bars*, *Circular Waveform*, *Neon Pulse*, *Smooth Frequency Waves*, *Minimal Ambient Glow*, and *Aurora Particles*.
-  - Configurable FPS / battery-saver quality presets (`LOW_POWER`, `BALANCED`, `HIGH_FPS`).
-- **Audiophile Playback & Offline Library**:
-  - Equalizer + EQ Wizard, Audio Normalization, Skip Silence, Crossfade, Sleep Timer, Playback Speed/Pitch, MediaSessionService, Android Auto, and Home Widgets.
-  - Full playlist management, M3U/JSON/ZIP backup & restore, and Diagnostics dashboard (`Settings → Diagnostics & health`).
-- **Verified GitHub Auto-Updater**:
-  - Checks `steven6565/Muzy` releases (Stable & Beta channels + WorkManager 12-hour background checks).
-  - Verifies `SHA256SUMS.txt` checksum, `com.suhailbutt.muzy` package ID, and signing certificate before launching Android's package installer.
+- **Original MUZY AURA Identity & Typography**:
+  - Custom lowercase `muzy` wordmark & curved M-shaped frequency emblem across icons, splash screen, onboarding, and `Theme Studio`.
+  - Centralized `AuraDesignSystem` powered by **Plus Jakarta Sans** & **Manrope** fonts and adaptive **AuraMotion** animation modes (`Battery Saver`, `Balanced`, `Ultra Fluid`, `Reduced Motion`).
+- **6-Style Aura Now-Playing Experience**:
+  - Instant live switching between **Aura Immersive**, **Vinyl Studio**, **Pure Minimal**, **Neon Pulse**, **Lyrics First**, and **Compact Classic**.
+  - Interactive progress seeking, sleep timer, queue sheet, favorites, casting, and dynamic artwork ambiance.
+- **Next-Gen Aura Mini-Player & Navigation Dock**:
+  - Floating & docked compact mini-player styles with horizontal track-change swipe gestures and ambient artwork pulse.
+  - Sleek **Aura Navigation Dock** (Home, Explore, Library, Settings) & tablet Navigation Rail with left/right/balanced handedness ergonomics.
+- **15 Theme Presets + Full Custom Theme Studio**:
+  - 15 curated themes (Obsidian Violet, Velvet Midnight, Cosmic Aurora, Pure AMOLED, Crimson Beat, Aqua Wave, Golden Dusk, Emerald Synth, Warm Ivory, Dynamic Artwork, and more).
+  - Full **Theme Studio** (`Settings → Theme Studio`) with HEX/RGB sliders, corner radius/opacity/blur customization, WCAG contrast check, save, duplicate, export, and import.
+- **Rebuilt Home, Explore & 4-Mode Library**:
+  - Personalized time-of-day header, **Daily Aura Hero**, diverse asymmetric sections, 10 mood collections, and user-customizable Home section ordering & visibility.
+  - Redesigned **Explore** hub with regional language chips (`Hindi`, `Punjabi`, `Urdu`, `Bollywood`, `English`, `Regional`) & mood cards.
+  - **Library** with 4 instant view modes (`Compact List`, `Comfortable List`, `Artwork Grid`, `Collection View`), instant search filter, and Local MediaStore scanner.
+- **MUZY Studio, AuraLyrics & AuraPulse Visualizer**:
+  - **MUZY Studio** audio dashboard with 5-band interactive EQ frequency curve, 10 presets, Bass Boost, Virtualizer, playback speed/pitch, normalization, skip silence, and crossfade.
+  - **AuraLyrics** (6 styles: Karaoke, Minimal, Cinematic, Gradient, Classic, Focus) + `.lrc` / `.txt` file import & multi-provider synced lyrics.
+  - **AuraPulse** real-time FFT visualizer with 9 GPU-efficient reactive styles + sensitivity, bass response, and intensity tuning.
+- **Multi-Source Engine & Verified GitHub OTA**:
+  - Native **YouTube & YouTube Music**, **Spotify**, **Local Audio**, **Jamendo**, plus external handoff for JioSaavn & Gaana.
+  - In-app **"MUZY JUST GOT BETTER"** OTA updater targeting `steven6565/Muzy` releases with SHA-256 verification and signing certificate validation.
 
 ---
 
 ## 📱 Installation
 
 1. Download the signed APK from [**GitHub Releases**](https://github.com/steven6565/Muzy/releases):
-   - `MUZY-1.0.0-universal.apk` (recommended for all devices)
-   - `MUZY-1.0.0-arm64-v8a.apk` (smaller build for modern 64-bit ARM phones)
-2. Open the downloaded `.apk` on Android 8.0+ (API 26+) and allow installation from your browser/files app if prompted.
-3. Verify checksums with `sha256sum -c SHA256SUMS.txt`.
+   - `MUZY-v2.0.0-universal.apk` (recommended for all Android 8.0+ devices)
+   - `MUZY-v2.0.0-arm64.apk` (smaller build optimized for 64-bit ARM phones)
+2. Open the `.apk` on Android 8.0+ (API 26+) and allow installation from your browser/files app if prompted.
+3. Verify checksums:
+   ```bash
+   sha256sum -c SHA256SUMS.txt
+   ```
 
 ---
 
@@ -56,7 +56,7 @@
 
 ### Prerequisites
 - JDK 21 (Temurin / OpenJDK 21)
-- Android SDK (Compile SDK 37 / Target SDK 36 / Build Tools 35.0.0)
+- Android SDK (`compileSdk = 37`, `targetSdk = 36`, `minSdk = 26`)
 
 ### Commands
 ```bash
@@ -68,8 +68,8 @@
 ./gradlew :app:assembleFossRelease -PabiSplit=arm64-v8a
 ```
 
-### Release Signing & Keystore Backup
-Release builds read signing credentials from environment variables (`STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) and `app/keystore/release.keystore` (or CI encrypted secrets `KEYSTORE`, `KEY_ALIAS`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`). Never commit `.keystore`, `.jks`, `.p12`, or `local.properties` files. Always keep an encrypted offline backup of your release keystore so future updates (`v1.0.1`, `v1.1.0`, `v2.0.0`) preserve the exact signing certificate.
+### Release Signing
+Release builds read signing credentials from environment variables (`STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) and `app/keystore/release.keystore` (or GitHub Actions secrets `KEYSTORE`, `KEY_ALIAS`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`). Never commit `.keystore`, `.jks`, `.p12`, or `local.properties` files. Keep the same signing key across releases (`v1.0.0` → `v2.0.0`) for seamless Android in-place upgrades.
 
 ---
 

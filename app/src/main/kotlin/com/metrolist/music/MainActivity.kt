@@ -187,6 +187,19 @@ import com.metrolist.music.playback.MusicService.MusicBinder
 import com.metrolist.music.playback.PlayerConnection
 import com.metrolist.music.playback.queues.YouTubeQueue
 import com.metrolist.music.ui.component.AccountSettingsDialog
+import com.metrolist.music.constants.AuraAnimationMode
+import com.metrolist.music.constants.AuraAnimationModeKey
+import com.metrolist.music.constants.AuraCustomThemeJsonKey
+import com.metrolist.music.constants.AuraHandedness
+import com.metrolist.music.constants.AuraNavHandednessKey
+import com.metrolist.music.constants.AuraOnboardingDoneKey
+import com.metrolist.music.constants.AuraThemeIdKey
+import com.metrolist.music.constants.AuraThemePresetId
+import com.metrolist.music.constants.AuraUseCustomThemeKey
+import com.metrolist.music.ui.aura.AuraNavigationDock
+import com.metrolist.music.ui.aura.AuraNavigationRail
+import com.metrolist.music.ui.aura.AuraOnboardingScreen
+import com.metrolist.music.ui.aura.AuraTheme
 import com.metrolist.music.ui.component.AppNavigationBar
 import com.metrolist.music.ui.component.AppNavigationRail
 import com.metrolist.music.ui.component.BottomSheetMenu
@@ -616,6 +629,12 @@ class MainActivity : FragmentActivity() {
 
         val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.ON)
         val themePreset by rememberEnumPreference(MuzyThemePresetKey, defaultValue = MuzyThemePreset.MUZY_SIGNATURE)
+        val auraThemeId by rememberEnumPreference(AuraThemeIdKey, defaultValue = AuraThemePresetId.AURA_VIOLET)
+        val auraUseCustomTheme by rememberPreference(AuraUseCustomThemeKey, defaultValue = false)
+        val auraCustomThemeJson by rememberPreference(AuraCustomThemeJsonKey, defaultValue = "")
+        val auraAnimationMode by rememberEnumPreference(AuraAnimationModeKey, defaultValue = AuraAnimationMode.BALANCED)
+        val auraHandedness by rememberEnumPreference(AuraNavHandednessKey, defaultValue = AuraHandedness.CENTER)
+        var auraOnboardingDone by rememberPreference(AuraOnboardingDoneKey, defaultValue = false)
         val highContrast by rememberPreference(HighContrastModeKey, defaultValue = false)
         val reducedMotion by rememberPreference(ReducedMotionKey, defaultValue = false)
         val showSplashPref by rememberPreference(ShowMuzySplashKey, defaultValue = true)
@@ -714,6 +733,17 @@ class MainActivity : FragmentActivity() {
             themePreset = themePreset,
             highContrast = highContrast,
         ) {
+            AuraTheme(
+                preset = auraThemeId,
+                artworkSeed = if (enableDynamicTheme) themeColor else null,
+                darkTheme = useDarkTheme,
+                pureBlack = pureBlack,
+                highContrast = highContrast,
+                animationMode = auraAnimationMode,
+                reducedMotion = reducedMotion,
+                customThemeJson = auraCustomThemeJson.ifBlank { null },
+                useCustomTheme = auraUseCustomTheme,
+            ) {
             val currentDensity = LocalDensity.current
             val windowInfo = LocalWindowInfo.current
             val containerSize = windowInfo.containerDpSize
@@ -803,6 +833,7 @@ class MainActivity : FragmentActivity() {
                     remember {
                         listOf(
                             Screens.Home.route,
+                            Screens.Explore.route,
                             Screens.Library.route,
                             Screens.ListenTogether.route,
                             "settings",
@@ -1003,9 +1034,7 @@ class MainActivity : FragmentActivity() {
                     val isListenTogetherScreen =
                         currentRoute == Screens.ListenTogether.route ||
                             currentRoute == "listen_together_from_topbar"
-                    shouldShowTopBar = currentRoute in topLevelScreens &&
-                        currentRoute != "settings" &&
-                        !(isListenTogetherScreen && listenTogetherInTopBar)
+                    shouldShowTopBar = isListenTogetherScreen && !listenTogetherInTopBar
                 }
 
                 val coroutineScope = rememberCoroutineScope()
@@ -1240,20 +1269,15 @@ class MainActivity : FragmentActivity() {
                                         )
                                     }
 
-                                    AppNavigationBar(
-                                        navigationItems = navigationItems,
+                                    AuraNavigationDock(
+                                        items = navigationItems,
                                         currentRoute = currentRoute,
                                         onItemClick = onNavItemClick,
-                                        pureBlack = pureBlack,
-                                        slimNav = slimNav,
-                                        onSearchLongClick = onSearchLongClick,
-                                        onHomeLongHold = { showAccountDialog = true },
+                                        handedness = auraHandedness,
                                         modifier =
                                             Modifier
                                                 .align(Alignment.BottomCenter)
-                                                .height(bottomInset + navPadding)
-                                                // Use graphicsLayer instead of offset to avoid recomposition
-                                                // graphicsLayer runs during draw phase, not composition phase
+                                                .padding(bottom = bottomInset)
                                                 .graphicsLayer {
                                                     val navBarHeightPx = navigationBarHeight.toPx()
                                                     val totalHeightPx = navBarTotalHeight.toPx()
@@ -1262,7 +1286,6 @@ class MainActivity : FragmentActivity() {
                                                         if (navBarHeightPx == 0f) {
                                                             totalHeightPx
                                                         } else {
-                                                            // Read progress only during draw phase
                                                             val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
                                                             val slideOffset = totalHeightPx * progress
                                                             val hideOffset =
@@ -1358,13 +1381,10 @@ class MainActivity : FragmentActivity() {
                                 }
 
                             if (showRail && currentRoute != "wrapped") {
-                                AppNavigationRail(
-                                    navigationItems = navigationItems,
+                                AuraNavigationRail(
+                                    items = navigationItems,
                                     currentRoute = currentRoute,
                                     onItemClick = onRailItemClick,
-                                    pureBlack = pureBlack,
-                                    onSearchLongClick = onRailSearchLongClick,
-                                    onHomeLongHold = { showAccountDialog = true },
                                 )
                             }
                             Box(Modifier.weight(1f)) {
@@ -1493,12 +1513,23 @@ class MainActivity : FragmentActivity() {
                         }
                     }
 
+                    if (!auraOnboardingDone) {
+                        AuraOnboardingScreen(
+                            onFinish = { auraOnboardingDone = true },
+                            onConnectAccounts = {
+                                auraOnboardingDone = true
+                                navController.navigate("settings/providers")
+                            },
+                        )
+                    }
+
                     MuzySplashOverlay(
                         visible = showMuzySplash,
                         reducedMotion = reducedMotion,
                         onFinished = { showMuzySplash = false },
                     )
                 }
+            }
             }
             }
         }

@@ -20,17 +20,17 @@ class MuzyUpdaterTest {
     @Test
     fun selectsMatchingReleaseAsset() {
         val release = ReleaseInfo(
-            tagName = "v1.0.1",
-            versionName = "1.0.1",
-            description = "Bug fixes",
+            tagName = "v2.0.0",
+            versionName = "2.0.0",
+            description = "MUZY AURA v2.0.0",
             releaseDate = "2026-12-10T00:00:00Z",
             assets = listOf(
-                ReleaseAsset("MUZY-1.0.1-universal.apk", "https://example.com/u.apk", 100L, "universal", "foss"),
-                ReleaseAsset("MUZY-1.0.1-arm64-v8a.apk", "https://example.com/a.apk", 80L, "arm64-v8a", "foss"),
+                ReleaseAsset("MUZY-v2.0.0-universal.apk", "https://example.com/u.apk", 100L, "universal", "foss"),
+                ReleaseAsset("MUZY-v2.0.0-arm64.apk", "https://example.com/a.apk", 80L, "arm64-v8a", "foss"),
             ),
         )
         val url = Updater.getDownloadUrlForCurrentVariant(release)
         assertNotNull(url)
-        assertEquals(10000, BuildConfig.VERSION_CODE)
+        assertEquals(20000, BuildConfig.VERSION_CODE)
     }
 }

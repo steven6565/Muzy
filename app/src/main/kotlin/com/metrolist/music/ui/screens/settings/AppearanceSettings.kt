@@ -53,6 +53,14 @@ import androidx.core.content.edit
 import androidx.navigation.NavController
 import com.metrolist.music.LocalPlayerAwareWindowInsets
 import com.metrolist.music.R
+import com.metrolist.music.constants.AuraAnimationMode
+import com.metrolist.music.constants.AuraAnimationModeKey
+import com.metrolist.music.constants.AuraHandedness
+import com.metrolist.music.constants.AuraMiniPlayerStyle
+import com.metrolist.music.constants.AuraMiniPlayerStyleKey
+import com.metrolist.music.constants.AuraNavHandednessKey
+import com.metrolist.music.constants.AuraPlayerStyle
+import com.metrolist.music.constants.AuraPlayerStyleKey
 import com.metrolist.music.constants.ChipSortTypeKey
 import com.metrolist.music.constants.CropAlbumArtKey
 import com.metrolist.music.constants.DefaultOpenTabKey
@@ -906,6 +914,67 @@ fun AppearanceSettings(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
     ) {
+        var auraAnimMode by rememberEnumPreference(AuraAnimationModeKey, AuraAnimationMode.BALANCED)
+        var auraPlayerStyle by rememberEnumPreference(AuraPlayerStyleKey, AuraPlayerStyle.AURA_IMMERSIVE)
+        var auraMiniStyle by rememberEnumPreference(AuraMiniPlayerStyleKey, AuraMiniPlayerStyle.FLOATING)
+        var auraHandedness by rememberEnumPreference(AuraNavHandednessKey, AuraHandedness.CENTER)
+
+        Material3SettingsGroup(
+            title = "MUZY AURA Personalization",
+            items = listOf(
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.palette),
+                    title = { Text("Theme Studio") },
+                    description = { Text("15 curated themes, custom colors, blur & corner radius") },
+                    onClick = { navController.navigate("settings/theme_studio") },
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.speed),
+                    title = { Text("Animation mode") },
+                    description = { Text(auraAnimMode.label) },
+                    onClick = {
+                        val entries = AuraAnimationMode.entries
+                        auraAnimMode = entries[(entries.indexOf(auraAnimMode) + 1) % entries.size]
+                    },
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.play),
+                    title = { Text("Now Playing style") },
+                    description = { Text(auraPlayerStyle.label) },
+                    onClick = {
+                        val entries = AuraPlayerStyle.entries
+                        auraPlayerStyle = entries[(entries.indexOf(auraPlayerStyle) + 1) % entries.size]
+                    },
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.music_note),
+                    title = { Text("Mini-player layout") },
+                    description = { Text(auraMiniStyle.label) },
+                    onClick = {
+                        val entries = AuraMiniPlayerStyle.entries
+                        auraMiniStyle = entries[(entries.indexOf(auraMiniStyle) + 1) % entries.size]
+                    },
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.list),
+                    title = { Text("Navigation dock handedness") },
+                    description = { Text(auraHandedness.label) },
+                    onClick = {
+                        val entries = AuraHandedness.entries
+                        auraHandedness = entries[(entries.indexOf(auraHandedness) + 1) % entries.size]
+                    },
+                ),
+                Material3SettingsItem(
+                    icon = painterResource(R.drawable.graphic_eq),
+                    title = { Text("AuraPulse visualizer") },
+                    description = { Text("9 FFT reactive styles, bass response & sensitivity") },
+                    onClick = { navController.navigate("settings/visualizer") },
+                ),
+            ),
+        )
+
+        Spacer(Modifier.height(12.dp))
+
         Material3SettingsGroup(
             title = stringResource(R.string.theme),
             items =

@@ -70,6 +70,13 @@ import com.metrolist.music.ui.screens.settings.integrations.LastFMSettings
 import com.metrolist.music.ui.screens.settings.integrations.ListenTogetherSettings
 import com.metrolist.music.ui.screens.settings.integrations.SpotifyPreloadScreen
 import com.metrolist.music.ui.screens.settings.integrations.SpotifySettings
+import com.metrolist.music.ui.aura.AuraExploreScreen
+import com.metrolist.music.ui.aura.AuraHomeScreen
+import com.metrolist.music.ui.aura.AuraLibraryScreen
+import com.metrolist.music.ui.aura.AuraOnboardingScreen
+import com.metrolist.music.ui.aura.AuraSettingsHubScreen
+import com.metrolist.music.ui.aura.AuraThemeStudioScreen
+import com.metrolist.music.ui.aura.MuzyStudioScreen
 import com.metrolist.music.ui.screens.wrapped.WrappedScreen
 import com.metrolist.music.utils.rememberEnumPreference
 import com.metrolist.music.utils.rememberPreference
@@ -83,7 +90,14 @@ fun NavGraphBuilder.navigationBuilder(
     snackbarHostState: SnackbarHostState,
 ) {
     composable(Screens.Home.route) {
-        HomeScreen(snackbarHostState = snackbarHostState)
+        AuraHomeScreen(
+            snackbarHostState = snackbarHostState,
+            onOpenAccount = { navController.navigate("account") },
+        )
+    }
+
+    composable(Screens.Explore.route) {
+        AuraExploreScreen()
     }
 
     composable(Screens.Search.route) { backStackEntry ->
@@ -105,7 +119,7 @@ fun NavGraphBuilder.navigationBuilder(
     }
 
     composable(Screens.Library.route) {
-        LibraryScreen()
+        AuraLibraryScreen()
     }
 
     composable(Screens.ListenTogether.route) {
@@ -364,7 +378,22 @@ fun NavGraphBuilder.navigationBuilder(
     }
 
     composable("settings") {
-        SettingsScreen(navController, latestVersionName)
+        AuraSettingsHubScreen(navController, latestVersionName)
+    }
+
+    composable("settings/theme_studio") {
+        AuraThemeStudioScreen(navController)
+    }
+
+    composable("settings/muzy_studio") {
+        MuzyStudioScreen(navController)
+    }
+
+    composable("onboarding") {
+        AuraOnboardingScreen(
+            onFinish = { navController.popBackStack() },
+            onConnectAccounts = { navController.navigate("settings/providers") },
+        )
     }
 
     composable("settings/appearance") {

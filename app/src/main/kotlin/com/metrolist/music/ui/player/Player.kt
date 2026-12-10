@@ -170,6 +170,9 @@ import com.metrolist.music.extensions.toggleRepeatMode
 import com.metrolist.music.listentogether.RoomRole
 import com.metrolist.music.models.MediaMetadata
 import com.metrolist.music.playback.audio.AudioVisualizerEngine
+import com.metrolist.music.ui.aura.AuraLyricsView
+import com.metrolist.music.ui.aura.AuraMiniPlayer
+import com.metrolist.music.ui.aura.AuraPlayerContent
 import com.metrolist.music.ui.component.BottomSheet
 import com.metrolist.music.ui.component.BottomSheetState
 import com.metrolist.music.ui.component.LocalBottomSheetPageState
@@ -365,23 +368,8 @@ fun BottomSheetPlayer(
 
     val focusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(
-        state.isExpanded,
-        isPlaying,
-        isCasting,
-        visualizerEnabled,
-        visualizerQuality,
-        mediaMetadata?.id,
-    ) {
-        visualizerEngine.setQuality(visualizerQuality)
-        val sessionId = runCatching { playerConnection.player.audioSessionId }.getOrDefault(0)
-        val shouldRun = state.isExpanded && isPlaying && !isCasting && visualizerEnabled && !reducedMotion
-        visualizerEngine.attach(
-            context = context,
-            audioSessionId = sessionId,
-            enabled = shouldRun,
-            analysisAllowed = !isCasting,
-        )
+    LaunchedEffect(Unit) {
+        // Live audio visualizer session is attached inside AuraPlayerContent.
     }
 
     LaunchedEffect(state.isExpanded) {
@@ -968,10 +956,10 @@ fun BottomSheetPlayer(
                 null
             },
         collapsedContent = {
-            MiniPlayer(
+            AuraMiniPlayer(
                 positionState = positionState,
                 durationState = durationState,
-                onClick = { state.expandSoft() },
+                onExpand = { state.expandSoft() },
             )
         },
     ) {
@@ -1873,166 +1861,52 @@ fun BottomSheetPlayer(
             }
         }
 
-        when (LocalConfiguration.current.orientation) {
-            Configuration.ORIENTATION_LANDSCAPE -> {
-                // Calculate vertical padding like OuterTune
-                val density = LocalDensity.current
-                val verticalPadding =
-                    max(
-                        WindowInsets.systemBars.getTop(density),
-                        WindowInsets.systemBars.getBottom(density),
-                    )
-                val verticalPaddingDp = with(density) { verticalPadding.toDp() }
-                val verticalWindowInsets = WindowInsets(left = 0.dp, top = verticalPaddingDp, right = 0.dp, bottom = verticalPaddingDp)
-
-                Row(
-                    modifier =
-                        Modifier
-                            .windowInsetsPadding(
-                                WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).add(verticalWindowInsets),
-                            ).padding(bottom = 24.dp)
-                            .fillMaxSize(),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .nestedScroll(state.preUpPostDownNestedScrollConnection),
-                    ) {
-                        // Remember lambdas to prevent unnecessary recomposition
-                        val currentSliderPosition by rememberUpdatedState(sliderPosition)
-                        val sliderPositionProvider = remember { { currentSliderPosition } }
-                        val isExpandedProvider = remember(state) { { state.isExpanded } }
-                        AnimatedContent(
-                            targetState = showInlineLyrics,
-                            label = "Lyrics",
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        ) { showLyrics ->
-                            if (showLyrics) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = showLyrics,
-                                    positionProvider = { effectivePosition },
-                                )
-                            } else {
-                                Box(contentAlignment = Alignment.BottomCenter) {
-                                    Thumbnail(
-                                        sliderPositionProvider = sliderPositionProvider,
-                                        modifier = Modifier.animateContentSize(),
-                                        isPlayerExpanded = isExpandedProvider,
-                                        isLandscape = true,
-                                        isListenTogetherGuest = isListenTogetherGuest,
-                                    )
-                                    if (visualizerEnabled && !isCasting && !reducedMotion) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(72.dp)
-                                                .padding(horizontal = 24.dp),
-                                        ) {
-                                            AudioVisualizerCanvas(
-                                                frame = visualizerFrame,
-                                                mode = visualizerMode,
-                                                isPlaying = effectiveIsPlaying,
-                                                reducedMotion = reducedMotion,
-                                                primaryColor = MaterialTheme.colorScheme.primary,
-                                                secondaryColor = MaterialTheme.colorScheme.secondary,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier =
-                            Modifier
-                                .weight(if (showInlineLyrics) 0.65f else 1f, false)
-                                .animateContentSize()
-                                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top)),
-                    ) {
-                        Spacer(Modifier.weight(1f))
-
-                        mediaMetadata?.let {
-                            controlsContent(it)
-                        }
-
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-
-            else -> {
-                val bottomPadding by animateDpAsState(
-                    targetValue = if (isFullScreen) 0.dp else queueSheetState.collapsedBound,
-                    label = "bottomPadding",
+        mediaMetadata?.let { activeMedia ->
+            val isEpisode = currentSong?.song?.isEpisode == true
+            val isFav = if (isEpisode) currentSong?.song?.inLibrary != null else currentSong?.song?.liked == true
+            val totalDuration = (if (isCasting) castDuration else duration).coerceAtLeast(0L)
+            val bottomQueuePad by animateDpAsState(
+                targetValue = if (isFullScreen) 0.dp else queueSheetState.collapsedBound,
+                label = "auraBottomPad",
+            )
+            if (showInlineLyrics) {
+                AuraLyricsView(
+                    mediaMetadata = activeMedia,
+                    showLyrics = true,
+                    positionProvider = { sliderPosition ?: effectivePosition },
+                    onToggleFullscreen = { showInlineLyrics = false },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = bottomQueuePad),
                 )
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier =
-                        Modifier
-                            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-                            .padding(bottom = bottomPadding)
-                            .animateContentSize(),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        // Remember lambdas to prevent unnecessary recomposition
-                        val currentSliderPosition by rememberUpdatedState(sliderPosition)
-                        val sliderPositionProvider = remember { { currentSliderPosition } }
-                        val isExpandedProvider = remember(state) { { state.isExpanded } }
-                        AnimatedContent(
-                            targetState = showInlineLyrics,
-                            label = "Lyrics",
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        ) { showLyrics ->
-                            if (showLyrics) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = showLyrics,
-                                    positionProvider = { effectivePosition },
-                                )
-                            } else {
-                                Box(contentAlignment = Alignment.BottomCenter) {
-                                    Thumbnail(
-                                        sliderPositionProvider = sliderPositionProvider,
-                                        modifier = Modifier.nestedScroll(state.preUpPostDownNestedScrollConnection),
-                                        isPlayerExpanded = isExpandedProvider,
-                                        isListenTogetherGuest = isListenTogetherGuest,
-                                    )
-                                    if (visualizerEnabled && !isCasting && !reducedMotion) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(68.dp)
-                                                .padding(horizontal = 28.dp),
-                                        ) {
-                                            AudioVisualizerCanvas(
-                                                frame = visualizerFrame,
-                                                mode = visualizerMode,
-                                                isPlaying = effectiveIsPlaying,
-                                                reducedMotion = reducedMotion,
-                                                primaryColor = MaterialTheme.colorScheme.primary,
-                                                secondaryColor = MaterialTheme.colorScheme.secondary,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+            } else {
+                AuraPlayerContent(
+                    mediaMetadata = activeMedia,
+                    sheetState = state,
+                    navController = navController,
+                    isPlaying = effectiveIsPlaying,
+                    positionMs = sliderPosition ?: effectivePosition,
+                    durationMs = totalDuration,
+                    canSkipPrev = canSkipPrevious && !isListenTogetherGuest,
+                    canSkipNext = canSkipNext && !isListenTogetherGuest,
+                    repeatMode = repeatMode,
+                    isFavorite = isFav,
+                    isCasting = isCasting,
+                    onToggleFavorite = playerConnection::toggleLike,
+                    onOpenQueue = { queueSheetState.expandSoft() },
+                    onOpenSleepTimer = { showSleepTimerDialog = true },
+                    onSeekTo = { seekPos ->
+                        lastManualSeekTime = System.currentTimeMillis()
+                        if (isCasting) {
+                            castHandler?.seekTo(seekPos)
+                        } else {
+                            playerConnection.player.seekTo(seekPos)
                         }
-                    }
-
-                    mediaMetadata?.let {
-                        controlsContent(it)
-                    }
-
-                    Spacer(Modifier.height(30.dp))
-                }
+                        position = seekPos
+                    },
+                    onCollapse = { state.collapseSoft() },
+                    modifier = Modifier.padding(bottom = bottomQueuePad),
+                )
             }
         }
 

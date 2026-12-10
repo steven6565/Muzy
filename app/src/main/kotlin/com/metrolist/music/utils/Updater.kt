@@ -100,7 +100,7 @@ object Updater {
             val size = asset.getLong("size")
 
             val (arch, variant) = when {
-                name.startsWith("MUZY-") && name.contains("-arm64-v8a") && !name.contains("debug") ->
+                name.startsWith("MUZY-") && (name.contains("-arm64-v8a") || name.contains("-arm64")) && !name.contains("debug") ->
                     "arm64-v8a" to (if (name.contains("-gms")) "gms" else "foss")
                 name.startsWith("MUZY-") && name.contains("-universal") && !name.contains("debug") ->
                     "universal" to (if (name.contains("-gms")) "gms" else "foss")
