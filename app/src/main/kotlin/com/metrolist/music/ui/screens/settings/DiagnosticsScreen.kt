@@ -28,7 +28,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -57,9 +59,10 @@ fun DiagnosticsScreen(
 ) {
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
-    val isPlaying by playerConnection?.isPlaying?.collectAsState() ?: remember { androidx.compose.runtime.mutableStateOf(false) }
-    val playbackState by playerConnection?.playbackState?.collectAsState() ?: remember { androidx.compose.runtime.mutableStateOf(-1) }
-    val mediaMetadata by playerConnection?.mediaMetadata?.collectAsState() ?: remember { androidx.compose.runtime.mutableStateOf(null) }
+    val isPlaying by playerConnection?.isPlaying?.collectAsState() ?: remember { mutableStateOf(false) }
+    val playbackState by playerConnection?.playbackState?.collectAsState() ?: remember { mutableStateOf(-1) }
+    val currentSong by playerConnection?.currentSong?.collectAsStateWithLifecycle(initialValue = null)
+        ?: remember { mutableStateOf(null) }
     val (visualizerEnabled) = rememberPreference(VisualizerEnabledKey, defaultValue = true)
     val (visualizerMode) = rememberEnumPreference(VisualizerModeKey, VisualizerMode.SPECTRUM_BARS)
 
@@ -67,7 +70,7 @@ fun DiagnosticsScreen(
     val abis = remember { Build.SUPPORTED_ABIS.joinToString(", ") }
     val audioSessionId = runCatching { playerConnection?.player?.audioSessionId ?: -1 }.getOrDefault(-1)
 
-    val reportText = remember(isPlaying, playbackState, audioSessionId, visualizerEnabled, visualizerMode) {
+    val reportText = remember(isPlaying, playbackState, audioSessionId, visualizerEnabled, visualizerMode, currentSong) {
         buildString {
             appendLine("MUZY Diagnostics Report")
             appendLine("App Version: ${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE})")
@@ -78,7 +81,7 @@ fun DiagnosticsScreen(
             appendLine("Supported ABIs: $abis")
             appendLine("Playback Bound: ${playerConnection != null}, Playing: $isPlaying, State: $playbackState")
             appendLine("Audio Session ID: $audioSessionId")
-            appendLine("Active Track Source: ${if (mediaMetadata?.isLocal == true) "Local Audio" else "Streaming"}")
+            appendLine("Active Track Source: ${if (currentSong?.song?.isLocal == true) "Local Audio" else "Streaming"}")
             appendLine("Visualizer: enabled=$visualizerEnabled, mode=${visualizerMode.name}")
             appendLine("Providers:")
             providers.forEach {
