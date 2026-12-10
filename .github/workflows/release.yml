@@ -1,0 +1,170 @@
+name: MUZY Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish GitHub Release immediately"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-and-release:
+    name: Test, Build, Sign & Release MUZY
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: on-success
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Validate version and changelog
+        id: meta
+        run: |
+          VERSION=$(grep -m1 -oP '^\s*versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          VERSION_CODE=$(grep -m1 -oP '^\s*versionCode\s*=\s*\K\d+' app/build.gradle.kts)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "MUZY v$VERSION (code $VERSION_CODE)"
+          grep -q "^---v${VERSION}$" changelog.md
+
+      - name: Run unit tests
+        run: ./gradlew --console=plain :app:testFossDebugUnitTest :innertube:test --warning-mode summary
+
+      - name: Build Universal Release APK
+        run: |
+          ./gradlew --console=plain :app:assembleFossRelease --warning-mode summary
+          mkdir -p release-output/unsigned
+          UNI_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          cp "$UNI_APK" "release-output/unsigned/MUZY-${{ steps.meta.outputs.version }}-universal-unsigned.apk"
+        env:
+          MUZY_APPLICATION_ID: com.suhailbutt.muzy
+          MUZY_APP_NAME: MUZY
+
+      - name: Build ARM64-v8a Release APK
+        run: |
+          ./gradlew --console=plain :app:assembleFossRelease -PabiSplit=arm64-v8a --warning-mode summary
+          mkdir -p release-output/unsigned
+          ARM_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          cp "$ARM_APK" "release-output/unsigned/MUZY-${{ steps.meta.outputs.version }}-arm64-v8a-unsigned.apk"
+        env:
+          MUZY_APPLICATION_ID: com.suhailbutt.muzy
+          MUZY_APP_NAME: MUZY
+
+      - name: Build Debug APK
+        run: |
+          ./gradlew --console=plain :app:assembleFossDebug --warning-mode summary
+          mkdir -p release-output
+          DBG_APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
+          cp "$DBG_APK" "release-output/MUZY-${{ steps.meta.outputs.version }}-debug.apk"
+
+      - name: Sign & Verify Release APKs
+        env:
+          SIGNING_KEY_B64: ${{ secrets.KEYSTORE }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          VERSION_CODE="${{ steps.meta.outputs.version_code }}"
+
+          if [ -z "$SIGNING_KEY_B64" ]; then
+            echo "::error::KEYSTORE secret is not configured. Refusing unsigned release."
+            exit 1
+          fi
+
+          mkdir -p signing-tmp
+          echo "$SIGNING_KEY_B64" | base64 -d > signing-tmp/muzy-release.keystore
+
+          BUILD_TOOLS_DIR=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+
+          for ARCH in universal arm64-v8a; do
+            IN_APK="release-output/unsigned/MUZY-${VERSION}-${ARCH}-unsigned.apk"
+            ALIGNED_APK="signing-tmp/MUZY-${VERSION}-${ARCH}-aligned.apk"
+            OUT_APK="release-output/MUZY-${VERSION}-${ARCH}.apk"
+
+            "$ZIPALIGN" -f -p 4 "$IN_APK" "$ALIGNED_APK"
+            "$APKSIGNER" sign \
+              --ks signing-tmp/muzy-release.keystore \
+              --ks-pass "env:KEYSTORE_PASSWORD" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass "env:KEY_PASSWORD" \
+              --out "$OUT_APK" \
+              "$ALIGNED_APK"
+
+            "$APKSIGNER" verify --verbose "$OUT_APK"
+          done
+
+          rm -rf signing-tmp release-output/unsigned
+
+          (
+            cd release-output
+            sha256sum MUZY-*.apk > SHA256SUMS.txt
+            python3 -c "import json; print(json.dumps({'app': 'MUZY', 'packageId': 'com.suhailbutt.muzy', 'versionName': '${VERSION}', 'versionCode': ${VERSION_CODE}, 'tag': 'v${VERSION}', 'assets': ['MUZY-${VERSION}-universal.apk', 'MUZY-${VERSION}-arm64-v8a.apk', 'MUZY-${VERSION}-debug.apk']}, indent=2))" > release-metadata.json
+          )
+          ls -lh release-output/
+          cat release-output/SHA256SUMS.txt
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: muzy-release-v${{ steps.meta.outputs.version }}
+          path: release-output/*
+
+      - name: Prepare Release Notes
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          chmod +x .github/scripts/parse_changelog.sh
+          bash .github/scripts/parse_changelog.sh "$VERSION" changelog.md > release_notes.md || echo "MUZY v${VERSION}" > release_notes.md
+          echo "" >> release_notes.md
+          echo "### Checksums (SHA-256)" >> release_notes.md
+          echo '```' >> release_notes.md
+          cat release-output/SHA256SUMS.txt >> release_notes.md
+          echo '```' >> release_notes.md
+
+      - name: Publish GitHub Release
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.publish_release == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-output/* --clobber
+          else
+            gh release create "$TAG" \
+              release-output/* \
+              --title "MUZY ${TAG}" \
+              --notes-file release_notes.md
+          fi

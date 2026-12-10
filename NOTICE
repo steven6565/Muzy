@@ -1,0 +1,23 @@
+MUZY — Music Without Limits
+Copyright (C) 2026 Suhail Butt
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+MUZY is built upon and respectfully credits the following open-source projects
+and their contributors:
+
+1. Meld (https://github.com/FrancescoGrazioso/Meld)
+   Copyright (C) Francesco Grazioso and contributors
+   Base tag used: v0.9.2.2 (commit ea56a13e4b687870886b8eefc28a6a8cd1491ab6)
+   Licensed under the GNU General Public License v3.0 (GPL-3.0)
+
+2. Metrolist (https://github.com/MetrolistGroup/Metrolist)
+   Copyright (C) Mo Agamy and contributors
+   Licensed under the GNU General Public License v3.0 (GPL-3.0)
+
+All corresponding source code for MUZY is distributed under GPL-3.0 in
+accordance with the GNU General Public License v3.0. See LICENSE for the
+full license text.
