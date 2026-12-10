@@ -207,7 +207,7 @@ object Updater {
 
     fun getAssetForCurrentVariant(releaseInfo: ReleaseInfo): ReleaseAsset? {
         val (currentArch, currentVariant) = getCurrentAppVariant()
-        val deviceArm64 = Build.SUPPORTED_ABIS.any { it.equals("arm64-v8a", ignoreCase = true) }
+        val deviceArm64 = (Build.SUPPORTED_ABIS ?: emptyArray()).any { it.equals("arm64-v8a", ignoreCase = true) }
 
         return releaseInfo.assets.find { it.architecture == currentArch && it.variant == currentVariant }
             ?: (if (deviceArm64) releaseInfo.assets.find { it.architecture == "arm64-v8a" && it.variant == currentVariant } else null)
