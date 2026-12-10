@@ -735,7 +735,7 @@ private fun LibraryItemRow(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(38.dp)
-                    .clip(RoundedCornerShape(AuraRadius.xs))
+                    .clip(RoundedCornerShape(AuraRadius.sm))
                     .background(aura.surfaceElevated),
             )
             Spacer(Modifier.width(10.dp))

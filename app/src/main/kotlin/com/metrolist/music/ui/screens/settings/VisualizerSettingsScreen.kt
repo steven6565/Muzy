@@ -51,6 +51,7 @@ import com.metrolist.music.constants.AuraVisualizerStyle
 import com.metrolist.music.constants.AuraVisualizerStyleKey
 import com.metrolist.music.constants.ReducedMotionKey
 import com.metrolist.music.constants.VisualizerEnabledKey
+import com.metrolist.music.constants.VisualizerMode
 import com.metrolist.music.constants.VisualizerQuality
 import com.metrolist.music.constants.VisualizerQualityKey
 import com.metrolist.music.playback.audio.VisualizerFrame
