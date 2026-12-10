@@ -1242,4 +1242,5 @@
     <string name="import_lyrics_file">Import .lrc / .txt file</string>
     <string name="import_lyrics_success">Imported lyrics file</string>
     <string name="import_lyrics_failed">Could not read lyrics file</string>
+    <string name="explore">Explore</string>
 </resources>

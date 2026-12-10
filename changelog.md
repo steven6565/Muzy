@@ -1,3 +1,16 @@
+---v2.0.0
+- MUZY AURA v2.0.0 — Complete original UI & design system rebuild ("Feel Every Beat.")
+- Introduced centralized AuraDesignSystem with Manrope & Plus Jakarta Sans typography and AuraMotion animation engine (Battery Saver, Balanced, Ultra Fluid)
+- Refined lowercase MUZY wordmark and original abstract M-shaped audio frequency brand identity across icons, splash screen, and onboarding
+- Rebuilt Home Screen with Daily Aura Hero, diverse asymmetric sections, 10 mood collections, and user-customizable section order/visibility
+- New Aura Navigation Dock (Home, Explore, Library, Settings) with animated selection indicator, global header search, and handedness support
+- Rebuilt Aura Player with 6 instant-switchable styles (Aura Immersive, Vinyl Studio, Pure Minimal, Neon Pulse, Lyrics First, Compact Classic)
+- Next-gen floating & docked Aura Mini-Player with horizontal track-change swipe and continuous transition
+- Advanced Theme Engine with 15 curated presets + full Custom Theme Studio (HEX/RGB editor, gradient builder, contrast validation, save/export/import)
+- Redesigned AuraLyrics (6 styles: Karaoke, Minimal, Cinematic, Gradient, Classic, Focus) and AuraPulse real-time FFT visualizer (9 visualization styles)
+- Added MUZY Studio audio dashboard with interactive frequency curve editor and 10 EQ presets
+- Redesigned Search, Explore, Library (4 view modes), Categorized Settings, Onboarding, and MUZY JUST GOT BETTER OTA update dialog
+
 ---v1.0.0
 - Initial release of MUZY v1.0.0 (com.suhailbutt.muzy) by Suhail Butt, built upon Meld and Metrolist under GPL-3.0
 - New Obsidian, Electric Violet & Aqua brand identity with adaptive & monochrome launcher icons and animated splash screen

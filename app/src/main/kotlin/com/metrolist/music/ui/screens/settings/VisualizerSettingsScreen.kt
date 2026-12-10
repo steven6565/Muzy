@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -43,22 +44,27 @@ import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import com.metrolist.music.LocalPlayerAwareWindowInsets
 import com.metrolist.music.R
+import com.metrolist.music.constants.AuraVisualizerBassResponseKey
+import com.metrolist.music.constants.AuraVisualizerIntensityKey
+import com.metrolist.music.constants.AuraVisualizerSensitivityKey
+import com.metrolist.music.constants.AuraVisualizerStyle
+import com.metrolist.music.constants.AuraVisualizerStyleKey
 import com.metrolist.music.constants.ReducedMotionKey
 import com.metrolist.music.constants.VisualizerEnabledKey
 import com.metrolist.music.constants.VisualizerMode
-import com.metrolist.music.constants.VisualizerModeKey
 import com.metrolist.music.constants.VisualizerQuality
 import com.metrolist.music.constants.VisualizerQualityKey
 import com.metrolist.music.playback.audio.VisualizerFrame
+import com.metrolist.music.ui.aura.AuraPulseVisualizer
+import com.metrolist.music.ui.aura.LocalAuraTokens
 import com.metrolist.music.ui.component.EnumDialog
 import com.metrolist.music.ui.component.IconButton
 import com.metrolist.music.ui.component.Material3SettingsGroup
 import com.metrolist.music.ui.component.Material3SettingsItem
-import com.metrolist.music.ui.player.AudioVisualizerCanvas
-import com.metrolist.music.ui.theme.MuzyObsidian
 import com.metrolist.music.ui.utils.backToMain
 import com.metrolist.music.utils.rememberEnumPreference
 import com.metrolist.music.utils.rememberPreference
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,9 +72,13 @@ fun VisualizerSettingsScreen(
     navController: NavController,
 ) {
     val context = LocalContext.current
+    val aura = LocalAuraTokens.current
     val (enabled, onEnabledChange) = rememberPreference(VisualizerEnabledKey, defaultValue = true)
-    val (mode, onModeChange) = rememberEnumPreference(VisualizerModeKey, VisualizerMode.SPECTRUM_BARS)
+    val (auraStyle, onAuraStyleChange) = rememberEnumPreference(AuraVisualizerStyleKey, AuraVisualizerStyle.SPECTRUM_BARS)
     val (quality, onQualityChange) = rememberEnumPreference(VisualizerQualityKey, VisualizerQuality.BALANCED)
+    val (sensitivity, onSensitivityChange) = rememberPreference(AuraVisualizerSensitivityKey, 1.0f)
+    val (bassResponse, onBassResponseChange) = rememberPreference(AuraVisualizerBassResponseKey, 1.0f)
+    val (intensity, onIntensityChange) = rememberPreference(AuraVisualizerIntensityKey, 0.85f)
     val (reducedMotion) = rememberPreference(ReducedMotionKey, defaultValue = false)
 
     var showModeDialog by remember { mutableStateOf(false) }
@@ -89,13 +99,13 @@ fun VisualizerSettingsScreen(
         EnumDialog(
             onDismiss = { showModeDialog = false },
             onSelect = {
-                onModeChange(it)
+                onAuraStyleChange(it)
                 showModeDialog = false
             },
             title = stringResource(R.string.visualizer_mode),
-            current = mode,
-            values = VisualizerMode.entries,
-            valueText = { visualizerModeLabel(it) },
+            current = auraStyle,
+            values = AuraVisualizerStyle.entries,
+            valueText = { it.label },
         )
     }
 
@@ -139,18 +149,22 @@ fun VisualizerSettingsScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(150.dp)
+                .height(160.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(MuzyObsidian)
+                .background(aura.surfaceElevated)
                 .padding(16.dp),
         ) {
-            AudioVisualizerCanvas(
+            AuraPulseVisualizer(
                 frame = VisualizerFrame(),
-                mode = mode,
+                style = auraStyle,
                 isPlaying = enabled,
+                isVisible = true,
+                sensitivity = sensitivity,
+                bassResponse = bassResponse,
+                intensity = intensity,
+                primaryColor = aura.primary,
+                accentColor = aura.accent,
                 reducedMotion = reducedMotion,
-                primaryColor = MaterialTheme.colorScheme.primary,
-                secondaryColor = MaterialTheme.colorScheme.secondary,
             )
         }
 
@@ -171,7 +185,7 @@ fun VisualizerSettingsScreen(
                 Material3SettingsItem(
                     icon = painterResource(R.drawable.palette),
                     title = { Text(stringResource(R.string.visualizer_mode)) },
-                    description = { Text(visualizerModeLabel(mode)) },
+                    description = { Text(auraStyle.label) },
                     onClick = { showModeDialog = true },
                 ),
                 Material3SettingsItem(
@@ -208,6 +222,17 @@ fun VisualizerSettingsScreen(
                 ),
             ),
         )
+
+        Spacer(Modifier.height(16.dp))
+
+        Text("Sensitivity: ${(sensitivity * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge)
+        Slider(value = sensitivity, onValueChange = onSensitivityChange, valueRange = 0.4f..2.0f)
+
+        Text("Bass response: ${(bassResponse * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge)
+        Slider(value = bassResponse, onValueChange = onBassResponseChange, valueRange = 0.4f..2.0f)
+
+        Text("Intensity: ${(intensity * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge)
+        Slider(value = intensity, onValueChange = onIntensityChange, valueRange = 0.25f..1.25f)
 
         Spacer(Modifier.height(24.dp))
     }

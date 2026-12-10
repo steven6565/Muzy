@@ -55,7 +55,7 @@ captures/
 *.jks
 *.keystore
 *.p12
-release-output/*.apk
+release-output/
 app/persistent-debug.keystore
 # ^^^ think twice before removing this gitignore, it became so FUCKING
 # annoying to unstage this file every time i want to commit stuff
