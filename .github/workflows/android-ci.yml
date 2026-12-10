@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: ["main", "muzy-dev"]
+    branches: ["main", "muzy-dev", "aura-v2.0"]
   pull_request:
-    branches: ["main", "muzy-dev"]
+    branches: ["main", "muzy-dev", "aura-v2.0"]
   workflow_dispatch:
 
 permissions:
@@ -62,7 +62,7 @@ jobs:
           mkdir -p release-output
           VERSION=$(grep -m1 -oP '^\s*versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
           DEBUG_APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
-          cp "$DEBUG_APK" "release-output/MUZY-${VERSION}-debug.apk"
+          cp "$DEBUG_APK" "release-output/MUZY-v${VERSION}-debug.apk"
           (cd release-output && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh release-output/
 

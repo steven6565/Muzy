@@ -848,3 +848,96 @@ val HomeSectionOrderKey = stringPreferencesKey("homeSectionOrder")
 val LyricsOffsetMsKey = intPreferencesKey("lyricsOffsetMs")
 val ShowMuzySplashKey = booleanPreferencesKey("showMuzySplash")
 
+// MUZY AURA v2.0.0 Design System, Player, Theme Studio, Lyrics, Visualizer & Navigation Keys
+enum class AuraThemePresetId(val displayName: String, val seedHex: Long) {
+    AURA_VIOLET("Aura Violet", 0xFFC4A6FF),
+    OBSIDIAN_AMOLED("Obsidian AMOLED", 0xFF000000),
+    OCEAN_BLUE("Ocean Blue", 0xFF72C9FF),
+    ROSE_GOLD("Rose Gold", 0xFFF2B4AF),
+    EMERALD("Emerald", 0xFF6EE7B7),
+    CRIMSON("Crimson", 0xFFFF626F),
+    SUNSET("Sunset", 0xFFFFBC78),
+    ARCTIC("Arctic", 0xFFACE7EB),
+    MIDNIGHT_PURPLE("Midnight Purple", 0xFF8B5CF6),
+    SAKURA_PINK("Sakura Pink", 0xFFF9A8D4),
+    CYBER_NEON("Cyber Neon", 0xFF2DE2CE),
+    CHAMPAGNE_GOLD("Champagne Gold", 0xFFE6C77A),
+    PEARL_WHITE("Pearl White", 0xFFF5F5FA),
+    MATERIAL_YOU("Material You", 0xFF8B5CF6),
+    DYNAMIC_ARTWORK("Dynamic Artwork", 0xFFC4A6FF),
+}
+
+enum class AuraAnimationMode(val label: String, val durationScale: Float) {
+    BATTERY_SAVER("Battery Saver", 0.35f),
+    BALANCED("Balanced", 1.0f),
+    ULTRA_FLUID("Ultra Fluid", 1.15f),
+}
+
+enum class AuraPlayerStyle(val label: String, val subtitle: String) {
+    AURA_IMMERSIVE("Aura Immersive", "Ambient gradients & waveform"),
+    VINYL_STUDIO("Vinyl Studio", "Rotating grooves & analog feel"),
+    PURE_MINIMAL("Pure Minimal", "Distraction-free clarity"),
+    NEON_PULSE("Neon Pulse", "Beat-reactive AuraPulse spectrum"),
+    LYRICS_FIRST("Lyrics First", "Full-screen live karaoke"),
+    COMPACT_CLASSIC("Compact Classic", "One-handed traditional layout"),
+}
+
+enum class AuraMiniPlayerStyle(val label: String) {
+    FLOATING("Floating Pill"),
+    DOCKED("Docked Bar"),
+}
+
+enum class AuraLyricsStyle(val label: String) {
+    KARAOKE("Karaoke"),
+    MINIMAL("Minimal"),
+    CINEMATIC("Cinematic"),
+    GRADIENT("Gradient"),
+    CLASSIC("Classic"),
+    FOCUS("Focus"),
+}
+
+enum class AuraVisualizerStyle(val label: String) {
+    SPECTRUM_BARS("Spectrum Bars"),
+    AURORA_WAVES("Aurora Waves"),
+    CIRCULAR_SPECTRUM("Circular Spectrum"),
+    LIQUID_FREQUENCY("Liquid Frequency"),
+    NEON_PULSE("Neon Pulse"),
+    ORGANIC_PARTICLES("Organic Particles"),
+    MINIMAL_WAVEFORM("Minimal Waveform"),
+    BASS_GLOW("Bass Glow"),
+    AMBIENT_ARTWORK_PULSE("Ambient Artwork Pulse"),
+}
+
+enum class AuraLibraryViewMode(val label: String) {
+    COMPACT_LIST("Compact List"),
+    COMFORTABLE_LIST("Comfortable List"),
+    ARTWORK_GRID("Artwork Grid"),
+    COLLECTION_VIEW("Collection View"),
+}
+
+enum class AuraHandedness(val label: String) {
+    CENTER("Balanced"),
+    LEFT_HANDED("Left-Handed"),
+    RIGHT_HANDED("Right-Handed"),
+}
+
+val AuraThemeIdKey = stringPreferencesKey("auraThemeId")
+val AuraCustomThemeJsonKey = stringPreferencesKey("auraCustomThemeJson")
+val AuraSavedThemesJsonKey = stringPreferencesKey("auraSavedThemesJson")
+val AuraUseCustomThemeKey = booleanPreferencesKey("auraUseCustomTheme")
+val AuraAutoDayNightKey = booleanPreferencesKey("auraAutoDayNight")
+val AuraAnimationModeKey = stringPreferencesKey("auraAnimationMode")
+val AuraPlayerStyleKey = stringPreferencesKey("auraPlayerStyle")
+val AuraMiniPlayerStyleKey = stringPreferencesKey("auraMiniPlayerStyle")
+val AuraLyricsStyleKey = stringPreferencesKey("auraLyricsStyle")
+val AuraVisualizerStyleKey = stringPreferencesKey("auraVisualizerStyle")
+val AuraVisualizerSensitivityKey = floatPreferencesKey("auraVisualizerSensitivity")
+val AuraVisualizerBassResponseKey = floatPreferencesKey("auraVisualizerBassResponse")
+val AuraVisualizerIntensityKey = floatPreferencesKey("auraVisualizerIntensity")
+val AuraLibraryViewModeKey = stringPreferencesKey("auraLibraryViewMode")
+val AuraNavHandednessKey = stringPreferencesKey("auraNavHandedness")
+val AuraOnboardingDoneKey = booleanPreferencesKey("auraOnboardingDone")
+val AuraSelectedLanguagesKey = stringPreferencesKey("auraSelectedLanguages")
+val AuraVinylRotationSpeedKey = floatPreferencesKey("auraVinylRotationSpeed")
+
+

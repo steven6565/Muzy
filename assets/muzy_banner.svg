@@ -1,29 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420">
   <defs>
     <linearGradient id="bBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#140E24"/>
-      <stop offset="50%" stop-color="#0B0B10"/>
-      <stop offset="100%" stop-color="#091B1E"/>
+      <stop offset="0%" stop-color="#191030"/>
+      <stop offset="50%" stop-color="#0A0A10"/>
+      <stop offset="100%" stop-color="#081C20"/>
     </linearGradient>
     <linearGradient id="bAccent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="0%" stop-color="#C4A6FF"/>
       <stop offset="100%" stop-color="#2DE2CE"/>
     </linearGradient>
   </defs>
   <rect width="1280" height="420" rx="28" fill="url(#bBg)"/>
-  <g transform="translate(88, 82) scale(0.5)">
-    <rect x="16" y="16" width="480" height="480" rx="112" fill="#15151F" stroke="#2D2948" stroke-width="6"/>
-    <path d="M138 354 V166 L256 286 L374 166 V354" fill="none" stroke="#F5F5FA" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="78" y="226" width="22" height="60" rx="11" fill="url(#bAccent)"/>
-    <rect x="180" y="294" width="22" height="72" rx="11" fill="url(#bAccent)"/>
-    <rect x="213" y="274" width="22" height="112" rx="11" fill="url(#bAccent)"/>
-    <rect x="245" y="254" width="22" height="152" rx="11" fill="url(#bAccent)"/>
-    <rect x="277" y="274" width="22" height="112" rx="11" fill="url(#bAccent)"/>
-    <rect x="310" y="294" width="22" height="72" rx="11" fill="url(#bAccent)"/>
-    <rect x="412" y="226" width="22" height="60" rx="11" fill="url(#bAccent)"/>
+  <g transform="translate(96, 86) scale(0.48)">
+    <rect x="16" y="16" width="480" height="480" rx="116" fill="#141421" stroke="#312B50" stroke-width="6"/>
+    <path d="M108 332 C108 170, 190 144, 256 276 C322 144, 404 170, 404 332"
+          fill="none" stroke="url(#bAccent)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="240" y="316" width="32" height="72" rx="16" fill="#2DE2CE"/>
+    <rect x="52" y="232" width="26" height="58" rx="13" fill="#C4A6FF"/>
+    <rect x="434" y="232" width="26" height="58" rx="13" fill="#2DE2CE"/>
   </g>
-  <text x="400" y="195" font-family="Inter, Segoe UI, sans-serif" font-size="96" font-weight="800" letter-spacing="8" fill="#F5F5FA">MUZY</text>
-  <text x="404" y="248" font-family="Inter, Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#2DE2CE">Music Without Limits  •  Feel every beat.</text>
-  <rect x="404" y="280" width="480" height="6" rx="3" fill="url(#bAccent)"/>
-  <text x="404" y="328" font-family="Inter, Segoe UI, sans-serif" font-size="20" fill="#A6A6C2">Native Android  •  Jetpack Compose  •  Material 3  •  Live Lyrics  •  Beat Visualizer</text>
+  <text x="410" y="188" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="96" font-weight="800" letter-spacing="6" fill="#F5F5FA">muzy</text>
+  <text x="694" y="188" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="34" font-weight="700" letter-spacing="5" fill="#C4A6FF">AURA v2.0</text>
+  <text x="414" y="246" font-family="Manrope, Inter, sans-serif" font-size="26" font-weight="600" fill="#2DE2CE">Feel Every Beat.  •  Quiet Luxury Audio Experience</text>
+  <rect x="414" y="278" width="520" height="5" rx="2.5" fill="url(#bAccent)"/>
+  <text x="414" y="328" font-family="Manrope, Inter, sans-serif" font-size="19" fill="#A6A6C2">6 Player Styles  •  Theme Studio  •  AuraLyrics  •  AuraPulse FFT  •  MUZY Studio</text>
 </svg>

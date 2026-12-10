@@ -65,7 +65,7 @@ jobs:
           ./gradlew --console=plain :app:assembleFossRelease --warning-mode summary
           mkdir -p release-output/unsigned
           UNI_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
-          cp "$UNI_APK" "release-output/unsigned/MUZY-${{ steps.meta.outputs.version }}-universal-unsigned.apk"
+          cp "$UNI_APK" "release-output/unsigned/MUZY-v${{ steps.meta.outputs.version }}-universal-unsigned.apk"
         env:
           MUZY_APPLICATION_ID: com.suhailbutt.muzy
           MUZY_APP_NAME: MUZY
@@ -75,7 +75,7 @@ jobs:
           ./gradlew --console=plain :app:assembleFossRelease -PabiSplit=arm64-v8a --warning-mode summary
           mkdir -p release-output/unsigned
           ARM_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
-          cp "$ARM_APK" "release-output/unsigned/MUZY-${{ steps.meta.outputs.version }}-arm64-v8a-unsigned.apk"
+          cp "$ARM_APK" "release-output/unsigned/MUZY-v${{ steps.meta.outputs.version }}-arm64-unsigned.apk"
         env:
           MUZY_APPLICATION_ID: com.suhailbutt.muzy
           MUZY_APP_NAME: MUZY
@@ -92,7 +92,7 @@ jobs:
           ./gradlew --console=plain :app:assembleFossDebug --warning-mode summary
           mkdir -p release-output
           DBG_APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
-          cp "$DBG_APK" "release-output/MUZY-${{ steps.meta.outputs.version }}-debug.apk"
+          cp "$DBG_APK" "release-output/MUZY-v${{ steps.meta.outputs.version }}-debug.apk"
 
       - name: Sign & Verify Release APKs
         env:
@@ -116,10 +116,10 @@ jobs:
           APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
           ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
 
-          for ARCH in universal arm64-v8a; do
-            IN_APK="release-output/unsigned/MUZY-${VERSION}-${ARCH}-unsigned.apk"
-            ALIGNED_APK="signing-tmp/MUZY-${VERSION}-${ARCH}-aligned.apk"
-            OUT_APK="release-output/MUZY-${VERSION}-${ARCH}.apk"
+          for ARCH in universal arm64; do
+            IN_APK="release-output/unsigned/MUZY-v${VERSION}-${ARCH}-unsigned.apk"
+            ALIGNED_APK="signing-tmp/MUZY-v${VERSION}-${ARCH}-aligned.apk"
+            OUT_APK="release-output/MUZY-v${VERSION}-${ARCH}.apk"
 
             "$ZIPALIGN" -f -p 4 "$IN_APK" "$ALIGNED_APK"
             "$APKSIGNER" sign \
@@ -138,7 +138,7 @@ jobs:
           (
             cd release-output
             sha256sum MUZY-*.apk > SHA256SUMS.txt
-            python3 -c "import json; print(json.dumps({'app': 'MUZY', 'packageId': 'com.suhailbutt.muzy', 'versionName': '${VERSION}', 'versionCode': ${VERSION_CODE}, 'tag': 'v${VERSION}', 'assets': ['MUZY-${VERSION}-universal.apk', 'MUZY-${VERSION}-arm64-v8a.apk', 'MUZY-${VERSION}-debug.apk']}, indent=2))" > release-metadata.json
+            python3 -c "import json; print(json.dumps({'app': 'MUZY', 'designSystem': 'MUZY AURA', 'packageId': 'com.suhailbutt.muzy', 'versionName': '${VERSION}', 'versionCode': ${VERSION_CODE}, 'tag': 'v${VERSION}', 'assets': ['MUZY-v${VERSION}-universal.apk', 'MUZY-v${VERSION}-arm64.apk', 'MUZY-v${VERSION}-debug.apk']}, indent=2))" > release-metadata.json
           )
           ls -lh release-output/
           cat release-output/SHA256SUMS.txt
